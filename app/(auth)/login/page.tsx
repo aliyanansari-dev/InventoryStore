@@ -12,7 +12,6 @@ import {
   Lock,
   Mail,
   Loader2,
-  CheckCircle2,
   ShieldCheck,
   Zap,
   Barcode,
@@ -39,7 +38,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -73,17 +71,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillCredentials = (role: "admin" | "cashier") => {
-    if (role === "admin") {
-      setValue("email", "admin@minimart.com", { shouldValidate: true });
-      setValue("password", "admin123", { shouldValidate: true });
-      toast.info("Filled Admin credentials (admin@minimart.com / admin123)");
-    } else {
-      setValue("email", "cashier@minimart.com", { shouldValidate: true });
-      setValue("password", "cashier123", { shouldValidate: true });
-      toast.info("Filled Cashier credentials (cashier@minimart.com / cashier123)");
-    }
-  };
 
   return (
     <div className="min-h-screen w-full flex bg-[#0A0F1C] text-slate-100 overflow-hidden relative">
@@ -178,7 +165,7 @@ export default function LoginPage() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder="admin@minimart.com"
+                    placeholder="you@example.com"
                     className="pl-10 h-11 bg-[#0A0F1C]/80 border-white/10 text-white"
                     {...register("email")}
                   />
@@ -237,34 +224,12 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Quick Demo Credentials Fill Buttons */}
-            <div className="pt-4 border-t border-white/[0.08] space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center">
-                Demo Quick Fill
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillCredentials("admin")}
-                  className="h-9 text-xs border-white/10 hover:bg-white/5 text-slate-200"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-purple-400" />
-                  Fill Admin
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillCredentials("cashier")}
-                  className="h-9 text-xs border-white/10 hover:bg-white/5 text-slate-200"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 mr-1.5 text-blue-400" />
-                  Fill Cashier
-                </Button>
-              </div>
-            </div>
+            <p className="pt-4 border-t border-white/[0.08] text-center text-xs text-slate-400">
+              First time?{" "}
+              <a href="/setup" className="font-semibold text-emerald-400 hover:text-emerald-300">
+                Create admin account
+              </a>
+            </p>
           </div>
         </div>
       </div>

@@ -3,7 +3,35 @@ import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/minimart";
+const MONGODB_URI = process.env.MONGODB_URI;
+const ADMIN_NAME = process.env.ADMIN_NAME?.trim() || "Administrator";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const CASHIER_NAME = process.env.CASHIER_NAME?.trim() || "Cashier";
+const CASHIER_EMAIL = process.env.CASHIER_EMAIL?.toLowerCase().trim();
+const CASHIER_PASSWORD = process.env.CASHIER_PASSWORD;
+
+function requireSeedEnv() {
+  if (!MONGODB_URI) throw new Error("MONGODB_URI is required to run the seed script.");
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD are required to seed the first admin.");
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL)) {
+    throw new Error("ADMIN_EMAIL must be a valid email address.");
+  }
+  if (ADMIN_PASSWORD.length < 12) {
+    throw new Error("ADMIN_PASSWORD must be at least 12 characters.");
+  }
+  if (Boolean(CASHIER_EMAIL) !== Boolean(CASHIER_PASSWORD)) {
+    throw new Error("CASHIER_EMAIL and CASHIER_PASSWORD must be provided together, or both omitted.");
+  }
+  if (CASHIER_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CASHIER_EMAIL)) {
+    throw new Error("CASHIER_EMAIL must be a valid email address.");
+  }
+  if (CASHIER_PASSWORD && CASHIER_PASSWORD.length < 12) {
+    throw new Error("CASHIER_PASSWORD must be at least 12 characters.");
+  }
+}
 
 // Define schemas inline or import to avoid module resolution quirks in tsx standalone execution
 const UserSchema = new mongoose.Schema(
@@ -67,8 +95,9 @@ const Product = mongoose.models.Product || mongoose.model("Product", ProductSche
 const Order = mongoose.models.Order || mongoose.model("Order", OrderSchema);
 
 async function seed() {
-  console.log("Connecting to MongoDB at:", MONGODB_URI);
-  await mongoose.connect(MONGODB_URI);
+  requireSeedEnv();
+  console.log("Connecting to MongoDB...");
+  await mongoose.connect(MONGODB_URI as string);
 
   console.log("Clearing existing collections...");
   await User.deleteMany({});
@@ -77,26 +106,24 @@ async function seed() {
   await Order.deleteMany({});
 
   console.log("Seeding Users...");
-  const adminPasswordHash = await bcrypt.hash("admin123", 10);
-  const cashierPasswordHash = await bcrypt.hash("cashier123", 10);
-
   const adminUser = await User.create({
-    name: "Alex Administrator",
-    email: "admin@minimart.com",
-    passwordHash: adminPasswordHash,
+    name: ADMIN_NAME,
+    email: ADMIN_EMAIL,
+    passwordHash: await bcrypt.hash(ADMIN_PASSWORD as string, 12),
     role: "admin",
   });
 
-  const cashierUser = await User.create({
-    name: "Sarah Cashier",
-    email: "cashier@minimart.com",
-    passwordHash: cashierPasswordHash,
-    role: "cashier",
-  });
+  const cashierUser = CASHIER_EMAIL
+    ? await User.create({
+        name: CASHIER_NAME,
+        email: CASHIER_EMAIL,
+        passwordHash: await bcrypt.hash(CASHIER_PASSWORD as string, 12),
+        role: "cashier",
+      })
+    : null;
 
-  console.log(`Created 2 users:`);
-  console.log(`- Admin: admin@minimart.com / admin123`);
-  console.log(`- Cashier: cashier@minimart.com / cashier123`);
+  console.log(`Created admin user: ${ADMIN_EMAIL}`);
+  if (cashierUser) console.log(`Created cashier user: ${CASHIER_EMAIL}`);
 
   console.log("Seeding Categories...");
   const beveragesCategory = await Category.create({
@@ -408,7 +435,7 @@ async function seed() {
 
       sampleOrders.push({
         orderNumber: `ORD-${orderItemDate.getFullYear()}${String(orderItemDate.getMonth() + 1).padStart(2, "0")}${String(orderItemDate.getDate()).padStart(2, "0")}-${String(sampleOrders.length + 1001).padStart(4, "0")}`,
-        cashierId: j % 2 === 0 ? cashierUser._id : adminUser._id,
+        cashierId: j % 2 === 0 && cashierUser ? cashierUser._id : adminUser._id,
         items: [
           {
             productId: p1._id,

@@ -49,7 +49,7 @@ A complete, production-ready **Mini Mart Inventory & POS System** built from scr
 
 - **Framework**: Next.js 14 (App Router, Server Actions)
 - **Language**: TypeScript
-- **Database**: MongoDB (`mongodb://localhost:27017/minimart`)
+- **Database**: MongoDB (local or Atlas, via `MONGODB_URI`)
 - **ORM**: Mongoose 8
 - **Authentication**: NextAuth.js (Credentials Provider, JWT, Role-based sessions)
 - **Styling**: Tailwind CSS, Glassmorphic UI, Custom Scrollbars
@@ -60,16 +60,13 @@ A complete, production-ready **Mini Mart Inventory & POS System** built from scr
 
 ---
 
-## 🔐 Default Credentials (Seed Data)
+## 🔐 First-Run Admin Setup
 
-The included seed script populates the database with:
-- **Admin**: `admin@minimart.com` / `admin123` (Full CRUD, User Management, Analytics)
-- **Cashier**: `cashier@minimart.com` / `cashier123` (POS Billing, Inventory View)
-- **3 Categories**: Beverages, Snacks, Household
-- **25 Grocery Products**: Real grocery items with SKUs, prices, stock counts, and low-stock alerts.
-- **7 Days of Historical Orders**: Sample sales for immediate chart visualization.
+There are no default or demo credentials.
 
-> **Tip**: On the Login page (`/login`), click **"Fill Admin"** or **"Fill Cashier"** to auto-populate credentials with one click!
+On a fresh database with zero staff users, open `/setup` and create the first admin account with your own name, email, and a password of at least 12 characters. Setup disables itself as soon as any staff user exists. Create the admin immediately after deploying, before sharing the site link.
+
+The optional seed script also requires credentials from environment variables (see below). It never uses default passwords.
 
 ---
 
@@ -89,17 +86,21 @@ Copy `.env.example` to `.env.local`:
 ```bash
 cp .env.example .env.local
 ```
-Ensure `MONGODB_URI` points to your local MongoDB:
+Set real values in `.env.local` (never commit them):
 ```env
 MONGODB_URI=mongodb://localhost:27017/minimart
 NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=super_secret_minimart_jwt_token_key_change_me_in_prod_2026
+NEXTAUTH_SECRET=<generate-a-long-random-secret>
 ```
 
-### 4. Seed the Database
-Populate users, categories, 25 products, and 7-day sales records:
+### 4. Create the First Admin (or Seed Sample Data)
+
+Simplest: start the app and open `/setup` to create the first admin. That only works while the database has zero staff users.
+
+Optional sample-data seed (warning: it clears existing users, categories, products, and orders). It requires admin credentials from the environment; cashier credentials are optional but must be provided together:
 ```bash
-npm run seed
+ADMIN_NAME="Your Name" ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="<at-least-12-characters>" npm run seed
+# Optional cashier: CASHIER_NAME="Cashier Name" CASHIER_EMAIL="cashier@example.com" CASHIER_PASSWORD="<at-least-12-characters>"
 ```
 
 ### 5. Run Development Server
@@ -107,7 +108,7 @@ npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. You will be redirected to the `/login` screen.
+Open [http://localhost:3000](http://localhost:3000) in your browser. On a fresh database, create the first admin at `/setup`, then sign in at `/login`.
 
 ---
 
@@ -150,7 +151,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser. You will be
 │   └── utils.ts                   # Currency/date formatters, order generator
 ├── models                         # Mongoose schemas (User, Category, Product, Order)
 ├── scripts
-│   └── seed.ts                    # Database seeding script (25 items, 2 users, sample orders)
+│   └── seed.ts                    # Database seeding script (sample data, env-provided users)
 ├── types
 │   └── next-auth.d.ts             # Extended NextAuth session & token types
 └── package.json

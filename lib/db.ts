@@ -21,9 +21,7 @@ if (!global.mongooseCache) {
 }
 
 export async function connectToDatabase(): Promise<typeof mongoose | null> {
-  // If no external MONGODB_URI is provided or if pointing to localhost without mongod,
-  // allow graceful fallback to in-memory store without crashing or hanging.
-  if (!MONGODB_URI || MONGODB_URI.includes("localhost") || MONGODB_URI.includes("127.0.0.1")) {
+  if (!MONGODB_URI) {
     return null;
   }
 
@@ -41,7 +39,8 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
         return instance;
       })
       .catch((err) => {
-        console.warn("[AI Studio] MongoDB connection skipped/failed, in-memory store active:", err.message);
+        console.warn("MongoDB connection failed:", err.message);
+        cached.promise = null;
         return null;
       });
   }

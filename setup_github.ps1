@@ -29,9 +29,9 @@ if (-not $gitUser) {
 }
 
 if (-not $gitEmail) {
-    Write-Host "[INFO] Setting Git global user.email to admin@minimart.com" -ForegroundColor Yellow
-    git config --global user.email "admin@minimart.com"
-    $gitEmail = "admin@minimart.com"
+    Write-Host "[INFO] Setting Git global user.email to you@example.com" -ForegroundColor Yellow
+    git config --global user.email "you@example.com"
+    $gitEmail = "you@example.com"
 }
 
 Write-Host "[OK] Git Identity: $gitUser <$gitEmail>" -ForegroundColor Green

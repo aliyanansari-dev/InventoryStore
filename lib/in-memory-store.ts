@@ -1,5 +1,3 @@
-import bcrypt from "bcryptjs";
-
 export interface MockUser {
   _id: string;
   name: string;
@@ -75,29 +73,8 @@ function initStore(): StoreState {
 
   const now = new Date();
 
-  // 1. Initial Users
-  const adminPasswordHash = bcrypt.hashSync("admin123", 10);
-  const cashierPasswordHash = bcrypt.hashSync("cashier123", 10);
-
-  const adminUser: MockUser = {
-    _id: "654321000000000000000001",
-    name: "Alex Administrator",
-    email: "admin@minimart.com",
-    passwordHash: adminPasswordHash,
-    role: "admin",
-    createdAt: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
-    updatedAt: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
-  };
-
-  const cashierUser: MockUser = {
-    _id: "654321000000000000000002",
-    name: "Sarah Cashier",
-    email: "cashier@minimart.com",
-    passwordHash: cashierPasswordHash,
-    role: "cashier",
-    createdAt: new Date(now.getTime() - 25 * 24 * 60 * 60 * 1000),
-    updatedAt: new Date(now.getTime() - 25 * 24 * 60 * 60 * 1000),
-  };
+  // No default users. Staff accounts must be created in MongoDB via first-run setup or by an admin.
+  const users: MockUser[] = [];
 
   // 2. Initial Categories
   const catBeverages: MockCategory = {
@@ -438,7 +415,7 @@ function initStore(): StoreState {
       orders.push({
         _id: `65432100000000000000${(2000 + orders.length).toString(16).padStart(4, "0")}`,
         orderNumber: `ORD-${orderItemDate.getFullYear()}${String(orderItemDate.getMonth() + 1).padStart(2, "0")}${String(orderItemDate.getDate()).padStart(2, "0")}-${String(orders.length + 1001).padStart(4, "0")}`,
-        cashierId: j % 2 === 0 ? cashierUser._id : adminUser._id,
+        cashierId: null,
         items: [
           {
             productId: p1._id,
@@ -469,7 +446,7 @@ function initStore(): StoreState {
   }
 
   const state: StoreState = {
-    users: [adminUser, cashierUser],
+    users,
     categories,
     products,
     orders,
@@ -660,6 +637,10 @@ class MockSingleQuery<T> {
 
 // In-Memory Model Emulators
 export const MockUserModel = {
+  async countDocuments() {
+    return getStore().users.length;
+  },
+
   async findOne(query: any): Promise<any> {
     const store = getStore();
     let user: MockUser | undefined;

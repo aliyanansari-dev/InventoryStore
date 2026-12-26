@@ -9,12 +9,12 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
-  secret: process.env.NEXTAUTH_SECRET || "super_secret_minimart_jwt_token_key_change_me_in_prod_2026",
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email", placeholder: "admin@minimart.com" },
+        email: { label: "Email", type: "email", placeholder: "you@example.com" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
@@ -22,7 +22,10 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Please provide both email and password.");
         }
 
-        await connectToDatabase();
+        const connection = await connectToDatabase();
+        if (!connection) {
+          throw new Error("Database unavailable. Please try again later.");
+        }
 
         const user = await User.findOne({
           email: credentials.email.toLowerCase().trim(),
